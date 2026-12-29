@@ -89,6 +89,10 @@ GPX/KMZ/KML track files live in `public/tracks/` and are served as static assets
 
 Images are hosted on Cloudinary. Use `optimizeCloudinaryUrl()` from `src/lib/imageOptimization.ts` when rendering cover images. `next/image` is configured with `unoptimized: true` (required for static export).
 
+### Home hero
+
+`HeroScene.tsx` keeps the still drawing (`hero-sketch.jpg`) and, after the page has loaded, covers it with a WebGL canvas (`heroSceneCanvas.ts`) that moves the same drawing in layers (`public/images/hero/`). A new drawing needs new layers and positions. The title is coloured by `hero-title-fill.woff2`, which holds only the letters of the two current titles (see `src/config/heroFont.ts`).
+
 ### Development principles
 
 - Keep it simple — avoid overengineering.

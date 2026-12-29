@@ -745,6 +745,93 @@
   }
 }
 
+/* Home title, coloured once with a marker (WigglyText `coloured`). Each letter carries its filled-in twin behind
+   the pencil strokes; the mask uncovers it left to right with a slanted, ragged edge. --turn: 0 first letter, 1 end. */
+.marker-letter {
+  position: relative;
+  isolation: isolate;
+}
+
+.marker-letter::before {
+  content: attr(data-letter);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  padding: inherit;
+  font-family: var(--font-hero-fill);
+  color: #86bd9a;
+  translate: 0.008em 0.006em;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H172L150 9 181 14 146 25 173 31 139 42 169 48 135 58 160 66 130 75 156 82 126 91 147 100H0Z'/%3E%3C/svg%3E")
+    0 0 / 300% 100% no-repeat;
+}
+
+/* No two passes of a marker are the same */
+.group\/letter:nth-child(3n + 2) > .marker-letter::before {
+  color: #79b38f;
+  translate: -0.01em 0.01em;
+}
+
+.group\/letter:nth-child(3n) > .marker-letter::before {
+  color: #95c8a6;
+  translate: 0.012em -0.006em;
+}
+
+@keyframes marker-fill {
+  from {
+    mask-position: 100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marker-letter::before {
+    animation: marker-fill 420ms linear calc(400ms + var(--turn) * 2700ms) backwards;
+  }
+}
+
+/* Birds of the home hero (HeroScene): they cross the drawing, then the sky stays empty for a while */
+.hero-flock,
+.hero-bird {
+  visibility: hidden;
+}
+
+@keyframes hero-flock-fly {
+  from {
+    transform: translate(var(--from), var(--height));
+  }
+  35% {
+    transform: translate(calc(var(--from) * 0.5 + var(--to) * 0.5), calc(var(--height) - 34px));
+  }
+  70%,
+  to {
+    transform: translate(var(--to), calc(var(--height) - 12px));
+  }
+}
+
+@keyframes hero-bird-flap {
+  50% {
+    transform: scaleY(-0.45);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-flock,
+  .hero-bird {
+    visibility: visible;
+  }
+
+  .hero-flock {
+    animation: hero-flock-fly var(--every) linear var(--delay) infinite backwards;
+  }
+
+  .hero-bird {
+    animation: hero-bird-flap var(--flap) ease-in-out infinite;
+  }
+
+  [data-resting] :is(.hero-flock, .hero-bird) {
+    animation-play-state: paused;
+  }
+}
+
 /* Static bears are already on the page; BearReveal only reports when they scroll into view (data-in-view) */
 .bear[data-variant='static'] {
   opacity: 1;

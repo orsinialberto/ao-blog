@@ -1,5 +1,9 @@
+import type { CSSProperties } from "react";
+
 interface WigglyTextProps {
   text: string;
+  /** Colours the letters one after the other, as with a marker (`.marker-letter` in globals.css) */
+  coloured?: boolean;
 }
 
 /**
@@ -11,8 +15,14 @@ const LETTER =
   "pointer-events-none -m-[0.25em] inline-block p-[0.25em] transition-transform duration-300 ease-out group-hover/letter:-translate-y-1 group-hover/letter:rotate-6 motion-reduce:transition-none";
 
 /** Splits text into letters that jump slightly on hover. Screen readers get the full text. */
-export function WigglyText({ text }: WigglyTextProps) {
+export function WigglyText({ text, coloured = false }: WigglyTextProps) {
   const words = text.split(" ");
+  const lettersBefore = (wordIndex: number) => words.slice(0, wordIndex).join("").length;
+  const marker = (char: string, position: number) =>
+    coloured && {
+      "data-letter": char,
+      style: { "--turn": position / words.join("").length } as CSSProperties,
+    };
 
   return (
     <span aria-label={text}>
@@ -22,7 +32,12 @@ export function WigglyText({ text }: WigglyTextProps) {
           <span className="inline-block whitespace-nowrap">
             {Array.from(word).map((char, charIndex) => (
               <span key={charIndex} className="group/letter inline-block">
-                <span className={LETTER}>{char}</span>
+                <span
+                  className={coloured ? `marker-letter ${LETTER}` : LETTER}
+                  {...marker(char, lettersBefore(wordIndex) + charIndex)}
+                >
+                  {char}
+                </span>
               </span>
             ))}
           </span>

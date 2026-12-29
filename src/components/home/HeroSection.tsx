@@ -4,7 +4,8 @@ import { LocalizedLink } from "@/components/LocalizedLink";
 import { HandHighlight } from "@/components/HandHighlight";
 import { WigglyText } from "@/components/WigglyText";
 import { BearReveal } from "./BearReveal";
-import { heroFont } from "@/config/heroFont";
+import { HeroScene } from "./HeroScene";
+import { heroFillFont, heroFont } from "@/config/heroFont";
 import { getTranslations } from "@/i18n";
 import type { SupportedLocale } from "@/config/locales";
 
@@ -27,24 +28,15 @@ export function HeroSection({ locale }: HeroSectionProps) {
       className="relative min-h-svh w-full overflow-hidden"
       style={notebookPaper}
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-30 mix-blend-multiply"
-        style={{
-          backgroundImage: `url(${withBasePath("/images/hero-sketch.jpg")})`,
-          backgroundSize: "100% auto",
-          backgroundPosition: "center bottom",
-          backgroundRepeat: "no-repeat",
-        }}
-      />
+      <HeroScene />
       <div className="relative mx-auto flex min-h-svh w-full max-w-screen-2xl items-center justify-center px-8 py-16">
         <div className="relative isolate text-center font-hand text-5xl md:text-7xl lg:text-8xl">
           <div
             aria-hidden
             className="absolute -inset-x-12 -inset-y-10 -z-10 bg-[radial-gradient(closest-side,rgba(255,255,255,0.7),transparent)] md:-inset-x-32 md:-inset-y-16"
           />
-          <p className={`${heroFont.className} text-[length:var(--hero-title)] leading-none text-brand-primary`}>
-            <WigglyText text={t.components.heroSection.label} />
+          <p className={`${heroFont.className} ${heroFillFont.variable} text-[length:var(--hero-title)] leading-none text-brand-primary`}>
+            <WigglyText text={t.components.heroSection.label} coloured />
           </p>
           <p className="mt-6 text-[max(1rem,0.28em)] leading-tight text-brand-muted md:mt-9 lg:mt-12">
             <WigglyText text={t.components.heroSection.subtitle} />
