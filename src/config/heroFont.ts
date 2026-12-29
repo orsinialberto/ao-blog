@@ -14,7 +14,7 @@ export const heroFont = localFont({
 
 /**
  * The same letters filled in, without the pencil strokes inside: the marker that colours the home title. Made from
- * the font above (outer outlines and holes only) with just the letters of "Diario di Viaggio" and "Travel Diary":
+ * the font above (outer outlines and holes only) with just the letters of "Diario di Viaggio" and "Travel Journal":
  * a new title needs new letters here. Renamed, as the licence of the original asks (SIL Open Font License 1.1).
  */
 export const heroFillFont = localFont({
