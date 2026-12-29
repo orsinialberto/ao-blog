@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 
+import { heroFont } from "@/config/heroFont";
 import { RelatedWaypoints } from "@/components/RelatedWaypoints";
 import { WigglyText } from "@/components/WigglyText";
 import { TravelTabs } from "@/components/TravelTabs";
@@ -72,11 +73,12 @@ export default async function TravelPage({ params }: TravelPageProps) {
           }}
         />
         <div className="relative z-10 mx-auto w-full min-w-0 max-w-7xl px-8 md:px-20">
-          <div className="mx-auto max-w-5xl -translate-y-8 md:-translate-y-12">
-            <h1 className="relative isolate mx-auto w-fit text-balance text-center font-hand text-4xl leading-[1.3] font-normal tracking-tight text-brand-primary wrap-break-word sm:text-5xl md:text-7xl lg:text-8xl">
-              <span className="hand-underline-lines">
-                <WigglyText text={travel.title} />
-              </span>
+          <div className="mx-auto max-w-6xl -translate-y-8 md:-translate-y-12">
+            <h1
+              className={`${heroFont.className} mx-auto w-fit text-balance text-center text-[length:var(--hero-title)] leading-[1.1] text-brand-primary wrap-break-word`}
+            >
+              {/* A dash stays on the line of the word before it */}
+              <WigglyText text={travel.title.replace(" - ", "\u00a0- ")} />
             </h1>
           </div>
         </div>
@@ -87,7 +89,7 @@ export default async function TravelPage({ params }: TravelPageProps) {
               alt=""
               width={480}
               height={480}
-              className="hero-logo pointer-events-auto w-28 md:w-40"
+              className="hero-logo pointer-events-auto w-[min(7rem,14svh)] md:w-[min(10rem,16svh)]"
             />
           </div>
         )}
