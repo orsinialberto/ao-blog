@@ -102,6 +102,7 @@ export interface TranslationMessages {
       titleLine2: string;
       cta: string;
       imageAlt: string;
+      skipSplash: string;
     };
     onTheRoadHome: {
       title: string;
@@ -198,6 +199,7 @@ export interface TranslationMessages {
         text: string;
         list1: string;
         list2: string;
+        list3: string;
       };
       analyticsCookies: {
         title: string;

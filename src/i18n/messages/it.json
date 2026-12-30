@@ -96,7 +96,8 @@
       "titleLine1": "Quella voglia di partire",
       "titleLine2": "che non passa mai.",
       "cta": "I miei viaggi",
-      "imageAlt": "I miei viaggi"
+      "imageAlt": "I miei viaggi",
+      "skipSplash": "salta"
     },
     "onTheRoadHome": {
       "title": "I miei viaggi on the road",
@@ -193,7 +194,8 @@
         "title": "Strumenti Tecnici",
         "text": "Questo sito utilizza solo strumenti tecnici necessari al suo funzionamento, che non richiedono consenso. Non si tratta di cookie ma di dati salvati nel tuo browser (localStorage):",
         "list1": "La tua scelta sui cookie (chiave cookie-consent), conservata finché non la modifichi o cancelli i dati del sito",
-        "list2": "La lingua preferita (chiave preferredLocale)"
+        "list2": "La lingua preferita (chiave preferredLocale)",
+        "list3": "Se hai già visto l'animazione iniziale della homepage (chiave home-drawn), per non ripeterla a ogni visita"
       },
       "analyticsCookies": {
         "title": "Google Analytics",

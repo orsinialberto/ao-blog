@@ -6,7 +6,7 @@ import { getTranslations } from "@/i18n";
 import type { SupportedLocale } from "@/config/locales";
 
 /** Update when the policy changes (ISO date). */
-const LAST_UPDATE = "2026-10-23";
+const LAST_UPDATE = "2026-12-30";
 
 interface PrivacyPageProps {
   params: Promise<{ locale: string }> | { locale: string };
@@ -67,6 +67,7 @@ export default async function PrivacyPage({ params }: PrivacyPageProps) {
             <ul className="mt-4 space-y-2 pl-6 font-body text-lg">
               <li className="list-disc">{t.pages.privacy.technicalCookies.list1}</li>
               <li className="list-disc">{t.pages.privacy.technicalCookies.list2}</li>
+              <li className="list-disc">{t.pages.privacy.technicalCookies.list3}</li>
             </ul>
           </div>
 

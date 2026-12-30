@@ -788,6 +788,94 @@
   }
 }
 
+/* Splash of the homepage (src/components/home/splash). While <html data-splash> is "waiting" or "drawing" the parts
+   of the page are in their place but hidden; the script shows each one (data-drawn) when it has been drawn. */
+html:is([data-splash='waiting'], [data-splash='drawing']) {
+  [data-splash-part]:not([data-splash-part='scene'], [data-drawn]) {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  [data-splash-part='bay'],
+  [data-splash-part='menu'] {
+    transition: opacity 900ms;
+  }
+
+  [data-splash-part='name']:not([data-drawn='highlighted']) svg {
+    opacity: 0;
+  }
+
+  .marker-letter::before {
+    animation: none;
+  }
+
+  [data-splash-part='title']:not([data-drawn='coloured']) .marker-letter::before {
+    mask-position: 100% 0;
+  }
+
+  .cookie-banner {
+    opacity: 0;
+    translate: 0 100%;
+    pointer-events: none;
+  }
+}
+
+/* The marker has already coloured the title */
+html[data-splash='drawn'] .marker-letter::before {
+  animation: none;
+}
+
+html:not([data-splash='waiting'], [data-splash='drawing']) .splash-skip {
+  display: none;
+}
+
+.splash-sheet,
+.splash-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.splash-sheet {
+  z-index: 40;
+}
+
+.splash-sheet-marker {
+  mix-blend-mode: multiply;
+}
+
+.splash-overlay {
+  z-index: 60;
+  overflow: hidden;
+}
+
+/* The tip of the pencil and of the marker is the bottom left corner */
+.splash-tool {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(110px, 13vw, 190px);
+  transform-origin: 0 100%;
+  filter: drop-shadow(10px 13px 6px rgba(0, 0, 0, 0.13));
+}
+
+.splash-puppet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translateX(-100vw);
+  transform-origin: 50% 100%;
+}
+
+.splash-puppet img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 /* Birds of the home hero (HeroScene): they cross the drawing, then the sky stays empty for a while */
 .hero-flock,
 .hero-bird {
@@ -862,15 +950,6 @@
   }
 }
 
-@keyframes bear-wave {
-  25% {
-    transform: rotate(-4deg);
-  }
-  75% {
-    transform: rotate(4deg);
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .bear {
     transition:
@@ -882,7 +961,7 @@
     transform: translateY(12px);
   }
 
-  /* Slides up from the bottom edge of the hero, then waves twice */
+  /* Slides up from the bottom edge of the hero, then waves (WavingBear) */
   .bear[data-variant='wave'] {
     transform: translateY(60%);
     transition-duration: 400ms, 600ms;
@@ -917,27 +996,6 @@
 
   .bear[data-in-view] .cheers-bear[data-autoplay][data-replace] > :first-child {
     animation: bear-auto-hide 1600ms var(--ease-out-strong) 300ms;
-  }
-
-  .bear[data-variant='wave'] {
-    transform-origin: 50% 100%;
-  }
-
-  .bear[data-variant='wave'][data-in-view] {
-    animation: bear-wave 900ms ease-in-out 1500ms 2;
-  }
-}
-
-/* The waving bear waves again when hovered. The entrance wave runs on .bear and this one on its image,
-   so ending the hover never replays the entrance. */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .bear[data-variant='wave'] {
-    pointer-events: auto;
-  }
-
-  .bear[data-variant='wave'][data-in-view]:hover > img {
-    transform-origin: 50% 100%;
-    animation: bear-wave 900ms ease-in-out 2;
   }
 }
 

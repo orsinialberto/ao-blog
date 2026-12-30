@@ -4,6 +4,7 @@ import { useEffect, useRef, type CSSProperties } from "react";
 
 import { withBasePath } from "@/lib/paths";
 import { startHeroScene } from "./heroSceneCanvas";
+import { BAY_DRAWN_EVENT, isSplashOn } from "./splash/splashState";
 
 /** Paths in the units of the drawing (1376×768): where a flock enters and leaves, and how often it comes by. */
 const FLOCKS = [
@@ -19,7 +20,8 @@ const FLOCKS = [
 
 /**
  * The bay behind the home title. The still drawing is always there; once the page has loaded, a canvas with the
- * same drawing in layers covers it and moves boats, clouds and water. Under reduced motion it stays still.
+ * same drawing in layers covers it and moves boats, clouds and water. During the splash it waits for the pencil to
+ * finish the bay. Under reduced motion it stays still.
  */
 export function HeroScene() {
   const sceneRef = useRef<HTMLDivElement>(null);
@@ -36,7 +38,8 @@ export function HeroScene() {
     const start = () => {
       stop = startHeroScene(canvas, hero);
     };
-    if (document.readyState === "complete") start();
+    if (isSplashOn()) window.addEventListener(BAY_DRAWN_EVENT, start, { once: true });
+    else if (document.readyState === "complete") start();
     else window.addEventListener("load", start, { once: true });
 
     const observer = new IntersectionObserver(([entry]) => {
@@ -46,6 +49,7 @@ export function HeroScene() {
 
     return () => {
       window.removeEventListener("load", start);
+      window.removeEventListener(BAY_DRAWN_EVENT, start);
       observer.disconnect();
       stop?.();
     };
@@ -55,9 +59,11 @@ export function HeroScene() {
     <div
       ref={sceneRef}
       aria-hidden
+      data-splash-part="scene"
       className="pointer-events-none absolute inset-0 overflow-hidden opacity-30 mix-blend-multiply"
     >
       <div
+        data-splash-part="bay"
         className="absolute inset-x-0 bottom-0 aspect-[1376/768] bg-size-[100%_100%]"
         style={{ backgroundImage: `url(${withBasePath("/images/hero-sketch.jpg")})` }}
       >

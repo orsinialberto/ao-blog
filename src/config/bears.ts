@@ -1,6 +1,9 @@
+import { TRAVELLER, TRAVELLER_SIZE } from "./travellerBear";
+
 // Mascot illustrations for the home page and travel stories (public/images/bears/). Sizes are the intrinsic pixel size of each file.
 export const BEARS = {
-  wave: { src: "/images/bears/bear-wave.webp", width: 740, height: 691 },
+  // body of the bear of the home hero; its arm is made of separate pieces (WavingBear)
+  wave: { src: TRAVELLER.wave.body, ...TRAVELLER_SIZE },
   rest: { src: "/images/bears/bear-rest.webp", width: 754, height: 507 },
   hiker: { src: "/images/bears/bear-hiker.webp", width: 900, height: 618 },
   tent: { src: "/images/bears/bear-tent.webp", width: 900, height: 576 },

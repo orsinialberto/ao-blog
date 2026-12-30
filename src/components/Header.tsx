@@ -54,6 +54,7 @@ export function Header() {
 
   return (
     <header
+      data-splash-part="menu"
       className="fixed top-0 w-full z-50 bg-linear-to-b from-white to-transparent"
     >
       {/* Logo, nav and language switcher share one row: 20px from the top (pt-5 / top-5), 44px tall (h-11). */}

@@ -96,7 +96,8 @@
       "titleLine1": "That urge to leave",
       "titleLine2": "that never fades.",
       "cta": "My travels",
-      "imageAlt": "My travels"
+      "imageAlt": "My travels",
+      "skipSplash": "skip"
     },
     "onTheRoadHome": {
       "title": "My on the road motorcycle trips",
@@ -193,7 +194,8 @@
         "title": "Technical Tools",
         "text": "This site only uses technical tools needed for it to work, which do not require consent. They are not cookies but data stored in your browser (localStorage):",
         "list1": "Your cookie choice (key cookie-consent), kept until you change it or clear the site data",
-        "list2": "Your preferred language (key preferredLocale)"
+        "list2": "Your preferred language (key preferredLocale)",
+        "list3": "Whether you have already seen the opening animation of the homepage (key home-drawn), so that it does not play on every visit"
       },
       "analyticsCookies": {
         "title": "Google Analytics",

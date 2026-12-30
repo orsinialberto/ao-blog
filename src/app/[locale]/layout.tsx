@@ -8,6 +8,7 @@ import { CookieBanner } from "@/components/CookieBanner";
 import { Footer } from "@/components/Footer";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { Header } from "@/components/Header";
+import { SPLASH_SCRIPT } from "@/components/home/splash/splashState";
 import { MainWrapper } from "@/components/MainWrapper";
 import { getSiteMetadata, getAlternateLanguageLinks } from "@/config/metadata";
 import { getLocaleFromParams } from "@/lib/i18n/routing";
@@ -73,8 +74,10 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   const locale = await getLocaleFromParams(params);
 
   return (
-    <html lang={locale}>
+    // the splash script writes on <html> before React arrives
+    <html lang={locale} suppressHydrationWarning>
       <body className={`${fontVariables} bg-white font-body antialiased`}>
+        <script dangerouslySetInnerHTML={{ __html: SPLASH_SCRIPT }} />
         <ConsentModeInitializer />
         <div className="flex min-h-screen flex-col">
           <Header />
