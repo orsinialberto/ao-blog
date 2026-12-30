@@ -96,6 +96,8 @@ export interface TranslationMessages {
       cta: string;
       imageAlt: string;
       skipSplash: string;
+      coordinates: string;
+      place: string;
       browse: string;
     };
     onTheRoadHome: {

@@ -1,6 +1,6 @@
 """Pen strokes of the letters written in the splash of the homepage: src/components/home/splash/strokes.json.
 
-Run it when the title, the subtitle or the byline of the hero changes:
+Run it when a text of the hero changes:
     pip install numpy opencv-python pillow fonttools brotli scipy
     python3 scripts/hero-title-fill.py     # only if the title changes
     python3 scripts/letter-strokes.py
@@ -100,10 +100,11 @@ def ttf(name):
     path=pathlib.Path(tempfile.gettempdir())/(name+".ttf");font.save(path);return str(path)
 hero=[json.loads((ROOT/f"src/i18n/messages/{l}.json").read_text())["components"]["heroSection"] for l in("it","en")]
 letters=lambda text:sorted(set(text)-{" "})
-title=ttf("hero-title-fill.woff2");hand=ttf("waiting-for-the-sunrise-latin.woff2")
+title=ttf("hero-title-fill.woff2");hand=ttf("waiting-for-the-sunrise-latin.woff2");coordinates=ttf("red-hat-mono-coordinates.woff2")
 result={
     "title":{c:strokes(title,c,300,.09) for c in letters("".join(h["label"] for h in hero))},
-    "hand":{c:strokes(hand,c,300,.035) for c in letters("Alberto Orsini"+"".join(h["subtitle"]+h["byline"] for h in hero))},
+    "hand":{c:strokes(hand,c,300,.035) for c in letters("Alberto Orsini"+"".join(h["subtitle"]+h["byline"]+h["place"]+h["browse"] for h in hero))},
+    "coordinates":{c:strokes(coordinates,c,300,.035) for c in letters("".join(h["coordinates"] for h in hero))},
 }
 (ROOT/"src/components/home/splash/strokes.json").write_text(json.dumps(result,separators=(",",":")))
 print({name:len(chars) for name,chars in result.items()})

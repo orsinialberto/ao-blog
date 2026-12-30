@@ -74,7 +74,7 @@ export function HeroSection({ locale }: HeroSectionProps) {
           {t.components.heroSection.titleLine1}{" "}
           {t.components.heroSection.titleLine2}
         </h1>
-        <HeroCaptions browse={t.components.heroSection.browse} />
+        <HeroCaptions {...t.components.heroSection} />
       </div>
       <div
         data-splash-part="bear"

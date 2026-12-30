@@ -11,6 +11,8 @@ export function createSheet(): Sheet {
   if (!sheet) throw new Error("Splash: no 2D canvas");
   sheet.scale(ratio, ratio);
   sheet.lineCap = sheet.lineJoin = "round";
+  // as thin as the text of the page: otherwise macOS thickens it, and it changes when the page takes over
+  sheet.textRendering = "geometricPrecision";
   return sheet;
 }
 

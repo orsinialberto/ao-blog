@@ -797,7 +797,6 @@ html:is([data-splash='waiting'], [data-splash='drawing']) {
   }
 
   [data-splash-part='bay'],
-  [data-splash-part='captions'],
   [data-splash-part='menu'] {
     transition: opacity 900ms;
   }
@@ -806,7 +805,8 @@ html:is([data-splash='waiting'], [data-splash='drawing']) {
     opacity: 0;
   }
 
-  .marker-letter::before {
+  .marker-letter::before,
+  .hero-arrow {
     animation: none;
   }
 

@@ -101,7 +101,7 @@ On the first visit to the homepage (`src/components/home/splash/`) a pencil writ
 
 - `SPLASH_SCRIPT` (inline in the layout) decides before the first paint and sets `<html data-splash>`; `globals.css` hides every `[data-splash-part]` until the script marks it `data-drawn`. Ending the splash (skip, scroll, menu, keyboard, resize) only means changing that attribute and removing the overlays. The code is loaded by `HomeSplash.tsx` only when it plays; if it does not arrive in 6 seconds the page is shown without it.
 - It plays once per browser (`localStorage` key `home-drawn`, listed in the privacy page). To see it again, use a private window.
-- **When the title, subtitle or byline of the hero changes**, run `scripts/hero-title-fill.py` (title only) and `scripts/letter-strokes.py`: `strokes.json` holds the pen strokes of those letters only, and `npm test` fails if one is missing.
+- **When a text of the hero changes**, run `scripts/hero-title-fill.py` (title only) and `scripts/letter-strokes.py`: `strokes.json` holds the pen strokes of those letters only, and `npm test` fails if one is missing.
 - The bear (`src/config/travellerBear.ts`, `public/images/bears/traveller/`) is a paper puppet: pieces on the same canvas that turn on joints measured on the pixels. `WavingBear.tsx` is the one that stays on the page.
 
 ### Development principles

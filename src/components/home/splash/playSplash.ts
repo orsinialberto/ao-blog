@@ -4,12 +4,12 @@ import { createBaySheet, drawBay } from "./bay";
 import { createBear } from "./bear";
 import { createClock } from "./clock";
 import type { Point, Stroke } from "./handTimeline";
-import { createWriter, lettersOf, strokesOf, type Letter, type Pen } from "./lettering";
+import { createWriter, lettersOf, strokesOf, type Letter, type LetterSet, type Pen } from "./lettering";
 import { createSheet, layOver, wipe, type Sheet } from "./sheet";
 import { BAY_DRAWN_EVENT, HOME_DRAWN_KEY, getSplashState, setSplashState } from "./splashState";
 import { createTool, loadToolDrawings, type Tool } from "./tools";
 
-const DURATION = { title: 5200, subtitle: 3000, byline: 260, name: 1700, bay: 8500, colour: 4600, highlight: 1500 };
+const DURATION = { title: 5200, subtitle: 3000, byline: 260, name: 1700, bay: 8500, coordinates: 1300, place: 1400, browse: 1400, arrow: 450, colour: 4600, highlight: 1500 };
 /** The bear reaches the stamp this long after the marker has finished */
 const BEAR_AFTER_MARKER_MS = 350;
 
@@ -17,7 +17,7 @@ const TITLE_PEN: Pen = { brush: 0.075, bend: 0.012, hatching: { period: 0.17, wi
 const TEXT_PEN: Pen = { brush: 0.07, bend: 0.04 };
 const TITLE_MARKER: Pen = { brush: 0.095, bend: 0.01, hatching: { period: 0.23, width: 1 } };
 
-type Part = "scene" | "bay" | "title" | "subtitle" | "byline" | "name" | "stamp" | "bear" | "captions" | "menu";
+type Part = "scene" | "bay" | "title" | "subtitle" | "byline" | "name" | "stamp" | "bear" | "coordinates" | "place" | "browse" | "arrow" | "menu";
 
 const partOf = (name: Part) => {
   const element = document.querySelector<HTMLElement>(`[data-splash-part="${name}"]`);
@@ -41,6 +41,36 @@ function markerInk({ element }: Letter) {
   const style = getComputedStyle(element.firstElementChild!, "::before");
   const [x = 0, y = 0] = style.translate.split(" ").map(parseFloat);
   return { font: style.fontFamily, colour: style.color, shift: [x || 0, y || 0] as Point };
+}
+
+/** Down the shaft, then to and fro in the head: the ink stays inside the shape of the arrow */
+async function drawArrow(arrow: HTMLElement, pencil: Tool, paper: Sheet) {
+  const box = arrow.querySelector("svg")!.getBoundingClientRect();
+  const scale = box.height / 26;
+  const at = (points: Point[]) => points.map(([x, y]): Point => [box.left + x * scale, box.top + y * scale]);
+  const lines = [at([[7, 0], [7, 24]]), at([[0, 19], [14, 19.5], [2.5, 21], [11, 22], [5, 23.5], [7, 26]])];
+  const strokes = lines.map((points, group): Stroke => ({ points, unit: box.height, bend: 0.02, brush: 1.2 * scale, group }));
+
+  paper.save();
+  paper.translate(box.left, box.top);
+  paper.scale(scale, scale);
+  paper.clip(new Path2D(arrow.querySelector("path")!.getAttribute("d")!));
+  paper.scale(1 / scale, 1 / scale);
+  paper.translate(-box.left, -box.top);
+  paper.strokeStyle = getComputedStyle(arrow).color;
+  await pencil.draw(
+    strokes,
+    DURATION.arrow,
+    ({ brush }, from, to) => {
+      paper.lineWidth = brush * 2;
+      paper.beginPath();
+      paper.moveTo(from.x, from.y);
+      paper.lineTo(to.x, to.y);
+      paper.stroke();
+    },
+    () => {},
+  );
+  paper.restore();
 }
 
 /** Three passes over the name, each uncovering one of the strokes of HandHighlight */
@@ -105,9 +135,10 @@ const fontsOf = (texts: HTMLElement[], title: HTMLElement) => {
 
 async function draw(signal: AbortSignal, overlay: HTMLElement, layers: HTMLCanvasElement[]) {
   const [title, subtitle, byline, name] = (["title", "subtitle", "byline", "name"] as const).map(partOf);
+  const [coordinates, place, browse, arrow] = (["coordinates", "place", "browse", "arrow"] as const).map(partOf);
   const scene = partOf("scene");
   const slot = partOf("bear");
-  const [drawings] = await Promise.all([loadToolDrawings(), fontsOf([title, subtitle, byline, name], title)]);
+  const [drawings] = await Promise.all([loadToolDrawings(), fontsOf([title, subtitle, byline, name, coordinates, place, browse], title)]);
   // the page got tired of waiting, or the visitor has moved on
   if (signal.aborted || getSplashState() !== "waiting" || window.scrollY > 0) return;
   setSplashState("drawing");
@@ -130,7 +161,7 @@ async function draw(signal: AbortSignal, overlay: HTMLElement, layers: HTMLCanva
   });
   bear.loaded.catch(() => {});
 
-  const write = async (text: HTMLElement, set: "title" | "hand", duration: number, pen: Pen) => {
+  const write = async (text: HTMLElement, set: LetterSet, duration: number, pen: Pen) => {
     const letters = lettersOf(text, set);
     const writer = createWriter(letters, pencilSheet, ({ font, colour }) => ({ font, colour, shift: [0, 0] }));
     await pencil.draw(strokesOf(letters, pen), duration, writer.ink, writer.paint);
@@ -146,11 +177,21 @@ async function draw(signal: AbortSignal, overlay: HTMLElement, layers: HTMLCanva
   scene.append(bay.canvas);
   layers.push(bay.canvas);
   await drawBay(bay, withBasePath("/images/hero-sketch.jpg"), pencil, DURATION.bay);
-  pencil.putAway("20vw 30vh");
   // the still drawing of the page takes over, then the animated one
   reveal(partOf("bay"));
   bay.canvas.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, fill: "both" });
   window.dispatchEvent(new Event(BAY_DRAWN_EVENT));
+
+  if (arrow.getBoundingClientRect().bottom < window.innerHeight) {
+    await write(coordinates, "coordinates", DURATION.coordinates, TEXT_PEN);
+    await write(place, "hand", DURATION.place, TEXT_PEN);
+    await write(browse, "hand", DURATION.browse, TEXT_PEN);
+    await drawArrow(arrow, pencil, pencilSheet);
+    wipe(pencilSheet);
+  }
+  // all drawn, or below a very low window
+  [coordinates, place, browse, arrow].forEach((caption) => reveal(caption));
+  pencil.putAway("20vw 30vh");
 
   await bear.loaded;
   const entrance = clock
@@ -171,7 +212,6 @@ async function draw(signal: AbortSignal, overlay: HTMLElement, layers: HTMLCanva
 
   await entrance;
   await bear.pressStamp();
-  reveal(partOf("captions"));
   reveal(partOf("menu"));
   await bear.walkToPlace();
   await bear.turnAndWave();

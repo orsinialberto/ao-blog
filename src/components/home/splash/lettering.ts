@@ -5,8 +5,10 @@ import letterStrokes from "./strokes.json";
 /** Points of a pen stroke in em, y down from the baseline, each with half the thickness of the letter there. */
 type LetterStroke = [x: number, y: number, thickness: number][];
 
+export type LetterSet = "title" | "hand" | "coordinates";
+
 /** Made by scripts/letter-strokes.py from the fonts, for the texts of the hero only. */
-const STROKES = letterStrokes as unknown as Record<"title" | "hand", Record<string, LetterStroke[]>>;
+const STROKES = letterStrokes as unknown as Record<LetterSet, Record<string, LetterStroke[]>>;
 
 export interface Letter {
   char: string;
@@ -32,7 +34,7 @@ const SAMPLE_EM = 0.012;
 const ruler = () => document.createElement("canvas").getContext("2d")!;
 
 /** The letters of a WigglyText, where they are on the page. */
-export function lettersOf(text: HTMLElement, set: "title" | "hand"): Letter[] {
+export function lettersOf(text: HTMLElement, set: LetterSet): Letter[] {
   const measure = ruler();
   return [...text.querySelectorAll<HTMLElement>(".group\\/letter")].map((element) => {
     const char = element.textContent ?? "";
