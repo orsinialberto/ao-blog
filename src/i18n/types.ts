@@ -54,13 +54,6 @@ export interface TranslationMessages {
       rejectAriaLabel: string;
       acceptAriaLabel: string;
     };
-    travelStats: {
-      sectionLabel: string;
-      countriesVisited: string;
-      continentsVisited: string;
-      kilometersWalked: string;
-      brokenShoes: string;
-    };
     travelTimeline: {
       stagesLabel: string;
       kilometers: string;

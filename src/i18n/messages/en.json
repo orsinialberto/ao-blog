@@ -43,13 +43,6 @@
       "rejectAriaLabel": "Reject cookies",
       "acceptAriaLabel": "Accept cookies"
     },
-    "travelStats": {
-      "sectionLabel": "The journey in numbers",
-      "countriesVisited": "Countries visited",
-      "continentsVisited": "Continents visited",
-      "kilometersWalked": "walking routes",
-      "brokenShoes": "Pairs of broken shoes"
-    },
     "travelTimeline": {
       "stagesLabel": "Journey stages",
       "kilometers": "km"
