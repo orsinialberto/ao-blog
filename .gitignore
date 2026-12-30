@@ -44,3 +44,6 @@ next-env.d.ts
 
 # Brainstorming mockups
 .superpowers/
+
+# design mockups, kept only locally
+/docs/superpowers/mockups/
