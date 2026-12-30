@@ -17,7 +17,7 @@ const TITLE_PEN: Pen = { brush: 0.075, bend: 0.012, hatching: { period: 0.17, wi
 const TEXT_PEN: Pen = { brush: 0.07, bend: 0.04 };
 const TITLE_MARKER: Pen = { brush: 0.095, bend: 0.01, hatching: { period: 0.23, width: 1 } };
 
-type Part = "scene" | "bay" | "title" | "subtitle" | "byline" | "name" | "stamp" | "bear" | "menu";
+type Part = "scene" | "bay" | "title" | "subtitle" | "byline" | "name" | "stamp" | "bear" | "captions" | "menu";
 
 const partOf = (name: Part) => {
   const element = document.querySelector<HTMLElement>(`[data-splash-part="${name}"]`);
@@ -171,6 +171,7 @@ async function draw(signal: AbortSignal, overlay: HTMLElement, layers: HTMLCanva
 
   await entrance;
   await bear.pressStamp();
+  reveal(partOf("captions"));
   reveal(partOf("menu"));
   await bear.walkToPlace();
   await bear.turnAndWave();

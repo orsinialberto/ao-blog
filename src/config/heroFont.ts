@@ -24,3 +24,11 @@ export const heroFillFont = localFont({
   variable: "--font-hero-fill",
   adjustFontFallback: false,
 });
+
+/** Coordinates under the home drawing: Red Hat Mono Light (SIL Open Font License 1.1), only digits, ° ′ · and N S E W. */
+export const coordinatesFont = localFont({
+  src: "../assets/fonts/red-hat-mono-coordinates.woff2",
+  weight: "300",
+  display: "swap",
+  preload: false,
+});

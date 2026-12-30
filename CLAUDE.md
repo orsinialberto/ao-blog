@@ -93,6 +93,8 @@ Images are hosted on Cloudinary. Use `optimizeCloudinaryUrl()` from `src/lib/ima
 
 `HeroScene.tsx` keeps the still drawing (`hero-sketch.jpg`) and, after the page has loaded, covers it with a WebGL canvas (`heroSceneCanvas.ts`) that moves the same drawing in layers (`public/images/hero/`). A new drawing needs new layers and positions. The title is coloured by `hero-title-fill.woff2`, which holds only the letters of the two current titles (see `src/config/heroFont.ts`).
 
+`HeroCaptions.tsx` holds the place shown in the drawing (its font has only digits, `° ′ ·` and N S E W) and the invitation to scroll. A new drawing needs a new place there.
+
 ### Home splash
 
 On the first visit to the homepage (`src/components/home/splash/`) a pencil writes and draws the hero, a marker colours it, and the bear walks in, stamps and waves. It works on the real page, not on a copy.

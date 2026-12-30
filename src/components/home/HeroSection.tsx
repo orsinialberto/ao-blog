@@ -4,6 +4,7 @@ import { LocalizedLink } from "@/components/LocalizedLink";
 import { HandHighlight } from "@/components/HandHighlight";
 import { WigglyText } from "@/components/WigglyText";
 import { BearReveal } from "./BearReveal";
+import { HeroCaptions } from "./HeroCaptions";
 import { HeroScene } from "./HeroScene";
 import { HomeSplash } from "./splash/HomeSplash";
 import { WavingBear } from "./WavingBear";
@@ -31,7 +32,8 @@ export function HeroSection({ locale }: HeroSectionProps) {
       style={notebookPaper}
     >
       <HeroScene />
-      <div className="relative mx-auto flex min-h-svh w-full max-w-screen-2xl items-center justify-center px-8 py-16">
+      {/* The text is in the middle of the page; on short screens it moves up to leave room for the captions */}
+      <div className="relative mx-auto flex min-h-svh w-full max-w-screen-2xl flex-col items-center px-8 before:min-h-16 before:flex-1 after:min-h-44 after:flex-1 md:after:min-h-28">
         <div className="relative isolate text-center font-hand text-5xl md:text-7xl lg:text-8xl">
           <div
             aria-hidden
@@ -72,6 +74,7 @@ export function HeroSection({ locale }: HeroSectionProps) {
           {t.components.heroSection.titleLine1}{" "}
           {t.components.heroSection.titleLine2}
         </h1>
+        <HeroCaptions browse={t.components.heroSection.browse} />
       </div>
       <div
         data-splash-part="bear"
