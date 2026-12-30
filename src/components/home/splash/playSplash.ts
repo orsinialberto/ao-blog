@@ -7,7 +7,7 @@ import type { Point, Stroke } from "./handTimeline";
 import { createWriter, lettersOf, strokesOf, type Letter, type Pen } from "./lettering";
 import { createSheet, layOver, wipe, type Sheet } from "./sheet";
 import { BAY_DRAWN_EVENT, HOME_DRAWN_KEY, getSplashState, setSplashState } from "./splashState";
-import { createTool, type Tool } from "./tools";
+import { createTool, loadToolDrawings, type Tool } from "./tools";
 
 const DURATION = { title: 5200, subtitle: 3000, byline: 260, name: 1700, bay: 8500, colour: 4600, highlight: 1500 };
 /** The bear reaches the stamp this long after the marker has finished */
@@ -107,7 +107,7 @@ async function draw(signal: AbortSignal, overlay: HTMLElement, layers: HTMLCanva
   const [title, subtitle, byline, name] = (["title", "subtitle", "byline", "name"] as const).map(partOf);
   const scene = partOf("scene");
   const slot = partOf("bear");
-  await fontsOf([title, subtitle, byline, name], title);
+  const [drawings] = await Promise.all([loadToolDrawings(), fontsOf([title, subtitle, byline, name], title)]);
   // the page got tired of waiting, or the visitor has moved on
   if (signal.aborted || getSplashState() !== "waiting" || window.scrollY > 0) return;
   setSplashState("drawing");
@@ -118,7 +118,7 @@ async function draw(signal: AbortSignal, overlay: HTMLElement, layers: HTMLCanva
   const markerSheet = fullWindowLayer("splash-sheet-marker");
   layers.push(pencilSheet.canvas, markerSheet.canvas);
 
-  const pencil = createTool("pencil", overlay, clock, { x: window.innerWidth + 80, y: window.innerHeight * 0.2 });
+  const pencil = createTool(drawings.pencil, overlay, clock, { x: window.innerWidth + 80, y: window.innerHeight * 0.2 });
   const bear = createBear({
     overlay,
     clock,
@@ -158,7 +158,7 @@ async function draw(signal: AbortSignal, overlay: HTMLElement, layers: HTMLCanva
     .then(bear.enter);
   entrance.catch(() => {});
 
-  const marker = createTool("marker", overlay, clock, { x: window.innerWidth + 60, y: window.innerHeight * 0.1 });
+  const marker = createTool(drawings.marker, overlay, clock, { x: window.innerWidth + 60, y: window.innerHeight * 0.1 });
   const letters = lettersOf(title, "title");
   const writer = createWriter(letters, markerSheet, markerInk);
   await marker.draw(strokesOf(letters, TITLE_MARKER), DURATION.colour, writer.ink, writer.paint);

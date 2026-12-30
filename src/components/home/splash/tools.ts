@@ -1,9 +1,34 @@
+import { withBasePath } from "@/lib/paths";
 import type { Clock } from "./clock";
 import { handTimeline, type Moment, type Stroke } from "./handTimeline";
 
-/** Both tools lie from the bottom left corner, where the tip is, to the top right one. */
-const PENCIL = `<g transform="translate(0 200) rotate(-45)"><path d="M0 0 14-5V5Z" fill="#222"/><path d="M14-5 46-15V15L14 5Z" fill="#ecd3ab" stroke="#333"/><path d="M46-15H215V15H46Z" fill="#2d6b4a" stroke="#222"/><path d="M46-5H215M46 5H215" stroke="#173124"/><path d="M215-15h16v30h-16z" fill="#bbb" stroke="#333"/><path d="M231-15h14q8 15 0 30h-14z" fill="#d99a8f" stroke="#333"/></g>`;
-const MARKER = `<g transform="translate(0 200) rotate(-45)" stroke="#222"><path d="M0-3 16-9V9L0 6Z" fill="#3f8a60"/><path d="M16-12 38-17V17L16 12Z" fill="#e9e9e4"/><path d="M38-21H178V21H38Z" fill="#f7f6f1"/><path d="M60-21H150V21H60Z" fill="#86bd9a"/><path d="M178-21h48q8 21 0 42h-48z" fill="#79b38f"/></g>`;
+/**
+ * Drawings lying flat with the tip on the left. `tip` is where the line comes out (for the marker, the middle of
+ * the slanted edge) as a fraction of the drawing, measured on its pixels; `length` is in sizes of .splash-tool.
+ */
+const DRAWINGS = {
+  pencil: { src: "/images/splash/pencil.webp", tip: { x: 0, y: 31 / 62 }, length: 1.6 },
+  marker: { src: "/images/splash/marker.webp", tip: { x: 10 / 800, y: 61 / 120 }, length: 1.35 },
+};
+
+type ToolName = keyof typeof DRAWINGS;
+
+/** The drawing of a tool, held like a pen: turned around its tip, which is the bottom left corner of .splash-tool */
+async function loadDrawing(name: ToolName) {
+  const { src, tip, length } = DRAWINGS[name];
+  const image = new Image();
+  image.src = withBasePath(src);
+  await image.decode();
+  image.style.width = `${length * 100}%`;
+  image.style.transformOrigin = `${tip.x * 100}% ${tip.y * 100}%`;
+  image.style.transform = `translate(${-tip.x * 100}%, ${-tip.y * 100}%) rotate(-45deg)`;
+  return image;
+}
+
+export async function loadToolDrawings() {
+  const [pencil, marker] = await Promise.all([loadDrawing("pencil"), loadDrawing("marker")]);
+  return { pencil, marker };
+}
 
 const clamp = (value: number) => Math.max(-1, Math.min(1, value));
 
@@ -19,12 +44,11 @@ export interface Tool {
 }
 
 /** A pencil or a marker held by an unseen hand: the wrist follows the tip a little later, so the tool leans. */
-export function createTool(kind: "pencil" | "marker", overlay: HTMLElement, clock: Clock, start: { x: number; y: number }): Tool {
-  overlay.insertAdjacentHTML(
-    "beforeend",
-    `<svg class="splash-tool" viewBox="0 0 200 200">${kind === "pencil" ? PENCIL : MARKER}</svg>`,
-  );
-  const element = overlay.lastElementChild as SVGElement;
+export function createTool(drawing: HTMLImageElement, overlay: HTMLElement, clock: Clock, start: { x: number; y: number }): Tool {
+  const element = document.createElement("div");
+  element.className = "splash-tool";
+  element.append(drawing);
+  overlay.append(element);
   element.style.transform = "translate(-100vw, -100vh)";
   const height = element.clientHeight;
   const tip = { ...start };
