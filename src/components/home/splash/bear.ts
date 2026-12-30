@@ -9,6 +9,8 @@ const STEP_LENGTH = 0.38;
 
 /** The paw from the shoulder, in the drawing with the arm forward */
 const PAW = { x: 104, y: -62 };
+/** The small stamp in that paw, also from the shoulder */
+const HELD_STAMP = { x: 122, y: -6 };
 /** The arm on the page: stretched and turned like this */
 const PRESSED = { stretch: 1.32, degrees: -6 };
 
@@ -86,6 +88,11 @@ function splashInk(overlay: HTMLElement, x: number, y: number, radius: number) {
   }
 }
 
+function rotate({ x, y }: typeof PAW, degrees: number) {
+  const angle = (degrees * Math.PI) / 180;
+  return { x: x * Math.cos(angle) - y * Math.sin(angle), y: x * Math.sin(angle) + y * Math.cos(angle) };
+}
+
 /** The bear walks in, stamps the page, walks to its place and becomes the bear of the page, which waves. */
 export function createBear({ overlay, clock, hero, stamp, slot, greeter, reveal }: Stage) {
   const puppet = createPuppet(overlay);
@@ -98,12 +105,13 @@ export function createBear({ overlay, clock, hero, stamp, slot, greeter, reveal 
 
   const centre = { x: print.left + print.width / 2, y: print.top + print.height / 2 };
   const radius = print.width / 2;
-  const angle = (PRESSED.degrees * Math.PI) / 180;
-  const shoulder = TRAVELLER_JOINTS.stampShoulder;
-  const paw = {
-    x: (shoulder.x + (PAW.x * Math.cos(angle) - PAW.y * Math.sin(angle)) * PRESSED.stretch) * scale,
-    y: (shoulder.y + (PAW.x * Math.sin(angle) + PAW.y * Math.cos(angle)) * PRESSED.stretch) * scale,
+  /** Where a point of the arm is on the puppet when the arm is turned and stretched */
+  const onArm = (point: typeof PAW, degrees: number, stretch: number) => {
+    const { x, y } = rotate(point, degrees);
+    const shoulder = TRAVELLER_JOINTS.stampShoulder;
+    return { x: (shoulder.x + x * stretch) * scale, y: (shoulder.y + y * stretch) * scale };
   };
+  const paw = onArm(PAW, PRESSED.degrees, PRESSED.stretch);
   /** Where it stops to stamp, and how high it has to jump for its paw to reach the middle of the stamp */
   const stampX = centre.x - paw.x;
   const leap = Math.max(0, place.top + paw.y - centre.y);
@@ -122,6 +130,13 @@ export function createBear({ overlay, clock, hero, stamp, slot, greeter, reveal 
     puppet.element.style.transform = `translate(${stampX - back}px, ${place.top - up}px) rotate(${lean}deg) scale(${scaleX}, ${scaleY})`;
   };
 
+  /** Where the small stamp is on the page: the bear leans around its feet */
+  const heldStampAt = (up: number, lean: number, degrees: number, stretch: number) => {
+    const held = onArm(HELD_STAMP, degrees, stretch);
+    const fromFeet = rotate({ x: held.x - width / 2, y: held.y - height }, lean);
+    return { x: stampX + width / 2 + fromFeet.x, y: place.top - up + height + fromFeet.y };
+  };
+
   function createStampBack() {
     const element = document.createElement("div");
     element.innerHTML = STAMP_BACK;
@@ -130,9 +145,9 @@ export function createBear({ overlay, clock, hero, stamp, slot, greeter, reveal 
     return {
       element,
       /** lift: 0 on the page, 1 in the paw */
-      hold(size: number, lift: number, degrees = 0) {
+      hold(size: number, lift: number, degrees = 0, shift = { x: 0, y: -lift * radius * 0.5 }) {
         element.style.opacity = "1";
-        element.style.transform = `translateY(${-lift * radius * 0.5}px) rotate(${degrees}deg) scale(${size})`;
+        element.style.transform = `translate(${shift.x}px, ${shift.y}px) rotate(${degrees}deg) scale(${size})`;
         element.style.filter = `drop-shadow(${lift * 16}px ${3 + lift * 34}px ${2 + lift * 14}px rgba(0, 0, 0, ${0.4 - lift * 0.22}))`;
       },
     };
@@ -199,9 +214,12 @@ export function createBear({ overlay, clock, hero, stamp, slot, greeter, reveal 
     );
     await clock.run(300, (u) => {
       const e = easeOut(u);
-      back.hold(mix(1.03, 0.3, e), e);
-      swingArm(mix(PRESSED.degrees, -34, e), mix(PRESSED.stretch, 1, e));
-      pose(leap * (1 + 0.05 * Math.sin(u * 3)), mix(5, -5, e));
+      const [up, lean] = [leap * (1 + 0.05 * Math.sin(u * 3)), mix(5, -5, e)];
+      const [degrees, stretch] = [mix(PRESSED.degrees, -34, e), mix(PRESSED.stretch, 1, e)];
+      const held = heldStampAt(up, lean, degrees, stretch);
+      back.hold(mix(1.03, 0.3, e), e, 0, { x: (held.x - centre.x) * e, y: (held.y - centre.y) * e });
+      swingArm(degrees, stretch);
+      pose(up, lean);
     });
     back.element.remove();
     showStamping(true);
@@ -210,10 +228,13 @@ export function createBear({ overlay, clock, hero, stamp, slot, greeter, reveal 
       pose(leap * (1 - u * u), mix(-5, 0, u));
       swingArm(mix(-34, -20, u));
     });
-    puppet.element.animate([{ scale: "1.05 0.92" }, { scale: "0.99 1.02" }, { scale: "1 1" }], 240);
+    // bends its knees as it lands
+    await clock.run(360, (u) => {
+      const bend = Math.sin(u * Math.PI * 2) * (1 - u);
+      pose(0, 0, 1 + 0.05 * bend, 1 - 0.09 * bend);
+    });
 
     // looks at it, pleased, and puts the stamp away
-    await clock.wait(260);
     await clock.run(520, (u) => pose(0, Math.sin(u * Math.PI * 2) * -2.5, 1, 1 + Math.sin(u * Math.PI * 4) * 0.012));
     await clock.run(300, (u) => swingArm(mix(-20, 42, smooth(u))));
   }
